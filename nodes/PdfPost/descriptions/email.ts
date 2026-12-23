@@ -1,0 +1,164 @@
+import type { INodeProperties } from 'n8n-workflow';
+import { emailTemplateLocator, waitForCompletionFields } from './shared';
+
+export const emailOperations: INodeProperties[] = [
+  {
+    displayName: 'Operation',
+    name: 'operation',
+    type: 'options',
+    noDataExpression: true,
+    displayOptions: {
+      show: {
+        resource: ['email'],
+      },
+    },
+    options: [
+      {
+        name: 'Deliver',
+        value: 'deliver',
+        description: 'Queue a single email delivery with dynamic PDF attachments (Pro+)',
+        action: 'Deliver a single email',
+      },
+      {
+        name: 'Deliver Batch',
+        value: 'deliverBatch',
+        description: 'Queue a batch of email deliveries for one template (Pro+)',
+        action: 'Deliver a batch of emails',
+      },
+    ],
+    default: 'deliver',
+  },
+];
+
+export const emailFields: INodeProperties[] = [
+  emailTemplateLocator(
+    'emailTemplateId',
+    'Email Template',
+    'searchEnabledEmailTemplates',
+    {
+      show: {
+        resource: ['email'],
+        operation: ['deliver', 'deliverBatch'],
+      },
+    },
+    'Enabled email template with a published active version (Pro+ plan).',
+  ),
+
+  // Single deliver fields
+  {
+    displayName: 'To',
+    name: 'to',
+    type: 'string',
+    default: '',
+    required: true,
+    placeholder: 'customer@example.com',
+    description: 'Single recipient email address.',
+    displayOptions: {
+      show: {
+        resource: ['email'],
+        operation: ['deliver'],
+      },
+    },
+  },
+  {
+    displayName: 'Data (JSON)',
+    name: 'data',
+    type: 'json',
+    default: '{}',
+    description: 'Merged render data JSON object for the email template and its PDF attachments.',
+    displayOptions: {
+      show: {
+        resource: ['email'],
+        operation: ['deliver'],
+      },
+    },
+  },
+
+  // Batch deliver fields
+  {
+    displayName: 'Recipients (JSON Array)',
+    name: 'recipients',
+    type: 'json',
+    default: '[]',
+    required: true,
+    description:
+      'Non-empty JSON array of recipient objects: [{ "to": "...", "cc": [], "replyTo": "...", "data": {} }].',
+    displayOptions: {
+      show: {
+        resource: ['email'],
+        operation: ['deliverBatch'],
+      },
+    },
+  },
+
+  // Additional options
+  {
+    displayName: 'Additional Options',
+    name: 'emailOptions',
+    type: 'collection',
+    placeholder: 'Add Option',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['email'],
+        operation: ['deliver', 'deliverBatch'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Version ID',
+        name: 'versionId',
+        type: 'string',
+        default: '',
+        description: 'Optional published email template version ID. Leave blank to use active version.',
+      },
+      {
+        displayName: 'CC (Comma-Separated)',
+        name: 'cc',
+        type: 'string',
+        default: '',
+        placeholder: 'ops@example.com, finance@example.com',
+        description: 'Optional CC email addresses (single deliver only, max 10).',
+      },
+      {
+        displayName: 'Reply-To',
+        name: 'replyTo',
+        type: 'string',
+        default: '',
+        placeholder: 'support@example.com',
+        description: 'Optional Reply-To email address (single deliver only).',
+      },
+      {
+        displayName: 'Attachments Override (JSON Array)',
+        name: 'attachments',
+        type: 'json',
+        default: '',
+        description:
+          'Optional array overriding template default attachments: [{ "pdfTemplateId": "...", "pdfVersionId": null, "filenameRule": "CI-{{invoiceNo}}.pdf", "dataPath": null }]. Pass [] to send none.',
+      },
+      {
+        displayName: 'Mail Channel ID',
+        name: 'channelId',
+        type: 'string',
+        default: '',
+        description: 'Optional explicit mail channel ID (mutually exclusive with Routing Rule ID).',
+      },
+      {
+        displayName: 'Routing Rule ID',
+        name: 'routingRuleId',
+        type: 'string',
+        default: '',
+        description: 'Optional explicit routing rule ID (mutually exclusive with Mail Channel ID).',
+      },
+      {
+        displayName: 'Idempotency Key',
+        name: 'idempotencyKey',
+        type: 'string',
+        default: '',
+        description: 'Optional key (max 128 chars, 24h replay) to prevent duplicate delivery on retries.',
+      },
+    ],
+  },
+
+  ...waitForCompletionFields('email', ['deliver', 'deliverBatch'], false),
+];

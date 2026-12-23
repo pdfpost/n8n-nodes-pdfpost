@@ -1,0 +1,56 @@
+{
+  "name": "n8n-nodes-pdfpost",
+  "version": "0.1.0",
+  "description": "n8n community node for PDFPost — render PDFs, deliver emails, validate data, and inspect templates & jobs via the PDFPost Open API.",
+  "keywords": [
+    "n8n-community-node-package",
+    "pdfpost",
+    "pdf",
+    "email",
+    "typst"
+  ],
+  "license": "MIT",
+  "homepage": "https://pdfpost.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pdfpost/n8n-nodes-pdfpost.git"
+  },
+  "author": {
+    "name": "PDFPost",
+    "url": "https://pdfpost.app"
+  },
+  "main": "index.js",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/PdfPostApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/PdfPost/PdfPost.node.js"
+    ]
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "^1.80.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20.15.0"
+  }
+}
