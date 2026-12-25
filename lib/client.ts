@@ -187,7 +187,7 @@ export function formatErrorHint(code: string, status: number, body: Record<strin
     case 'attachments_size_exceeded':
       return 'Rendered PDF attachments exceed the 18 MiB combined limit.';
     case 'recipient_limit_exceeded':
-      return 'A single email allows at most 11 recipients total (to + up to 10 cc).';
+      return 'A single email allows at most 51 recipients total (to + up to 50 cc).';
     case 'invalid_deliver_routing':
       return 'Specify only one of channelId or routingRuleId, or omit both to use the template default binding.';
     case 'email_template_routing_required':

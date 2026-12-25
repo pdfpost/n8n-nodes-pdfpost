@@ -132,7 +132,7 @@ export const emailFields: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'ops@example.com, finance@example.com',
-        description: 'Optional CC email addresses (single deliver only, max 10).',
+        description: 'Optional CC email addresses (single deliver only, max 50; each unique CC counts as 1 email quota credit).',
       },
       {
         displayName: 'Reply-To',
