@@ -61,11 +61,25 @@ export const emailFields: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Data (JSON)',
+    displayName: 'Email Data (JSON)',
     name: 'data',
     type: 'json',
     default: '{}',
-    description: 'Merged render data JSON object for the email template and its PDF attachments.',
+    description: 'Email-only template variables JSON object (used for subject, body, and attachment filenameRule).',
+    displayOptions: {
+      show: {
+        resource: ['email'],
+        operation: ['deliver'],
+      },
+    },
+  },
+  {
+    displayName: 'Attachments Data (JSON Array)',
+    name: 'attachments',
+    type: 'json',
+    default: '[]',
+    description:
+      'Per-slot PDF attachment data in exact template slot order: [{ "pdfTemplateId": "...", "data": { ... } }]. Pass "data": {} to skip rendering and billing a slot. Leave [] when the email template has no attachments.',
     displayOptions: {
       show: {
         resource: ['email'],
@@ -82,7 +96,7 @@ export const emailFields: INodeProperties[] = [
     default: '[]',
     required: true,
     description:
-      'Non-empty JSON array of recipient objects: [{ "to": "...", "cc": [], "replyTo": "...", "data": {} }].',
+      'Non-empty JSON array of recipient objects: [{ "to": "...", "cc": [], "replyTo": "...", "data": { ... }, "attachments": [{ "pdfTemplateId": "...", "data": { ... } }] }]. Use "data": {} on a slot to skip that PDF.',
     displayOptions: {
       show: {
         resource: ['email'],
@@ -127,14 +141,6 @@ export const emailFields: INodeProperties[] = [
         default: '',
         placeholder: 'support@example.com',
         description: 'Optional Reply-To email address (single deliver only).',
-      },
-      {
-        displayName: 'Attachments Override (JSON Array)',
-        name: 'attachments',
-        type: 'json',
-        default: '',
-        description:
-          'Optional array overriding template default attachments: [{ "pdfTemplateId": "...", "pdfVersionId": null, "filenameRule": "CI-{{invoiceNo}}.pdf", "dataPath": null }]. Pass [] to send none.',
       },
       {
         displayName: 'Mail Channel ID',

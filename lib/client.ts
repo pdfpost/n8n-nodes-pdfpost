@@ -176,8 +176,6 @@ export function formatErrorHint(code: string, status: number, body: Record<strin
       return 'Fix the request parameters described above; validation failures consume zero quota.';
     case 'schema_validation_failed':
       return 'Fix the data fields listed in the error response; schema validation failures consume zero quota.';
-    case 'variable_schema_conflict':
-      return 'An email variable conflicts with an attachment variable. Rename it or set attachment slot dataPath.';
     case 'batch_limit_exceeded':
       return 'Reduce the number of items/recipients to at most your plan maxBatchSize (Free 10 / Pro 100 / Business 200).';
     case 'quota_exceeded':

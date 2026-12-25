@@ -34,13 +34,13 @@ export const templateOperations: INodeProperties[] = [
       {
         name: 'List Email Templates',
         value: 'listEmail',
-        description: 'List email templates with merged variable hints and 30-day usage (Pro+)',
+        description: 'List email templates with email variable hints, attachment summaries, and 30-day usage (Pro+)',
         action: 'List email templates',
       },
       {
         name: 'Get Email Template',
         value: 'getEmail',
-        description: 'Get email template metadata, routing summary, and merged inputSchema (Pro+)',
+        description: 'Get email template metadata, routing summary, email inputSchema, and per-slot PDF attachment schemas (Pro+)',
         action: 'Get an email template',
       },
       {

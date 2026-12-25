@@ -486,16 +486,10 @@ async function executeOperation(
     if (operation === 'deliver' || operation === 'deliverBatch') {
       const emailTemplateId = readResourceLocator(executeFns, 'emailTemplateId', i);
       const opts = executeFns.getNodeParameter('emailOptions', i, {}) as IDataObject;
-      const attachmentsRaw = opts.attachments;
-      const attachments =
-        attachmentsRaw !== undefined && attachmentsRaw !== null && attachmentsRaw !== ''
-          ? parseJsonArray(attachmentsRaw, 'Attachments Override', true, executeFns, i)
-          : undefined;
 
       const common = compactObject({
         emailTemplateId,
         versionId: parseOptionalString(opts.versionId),
-        attachments,
         channelId: parseOptionalString(opts.channelId),
         routingRuleId: parseOptionalString(opts.routingRuleId),
       });
@@ -504,7 +498,12 @@ async function executeOperation(
       let res;
       if (operation === 'deliver') {
         const to = (executeFns.getNodeParameter('to', i) as string).trim();
-        const data = parseJsonObject(executeFns.getNodeParameter('data', i, '{}'), 'Data', false, executeFns, i);
+        const data = parseJsonObject(executeFns.getNodeParameter('data', i, '{}'), 'Email Data', false, executeFns, i);
+        const attachmentsRaw = executeFns.getNodeParameter('attachments', i, '');
+        const attachments =
+          attachmentsRaw !== undefined && attachmentsRaw !== null && attachmentsRaw !== ''
+            ? parseJsonArray(attachmentsRaw, 'Attachments Data', true, executeFns, i)
+            : undefined;
         res = await client.requestJson<JobResponse>('POST', '/deliver', {
           body: compactObject({
             ...common,
@@ -512,6 +511,7 @@ async function executeOperation(
             cc: parseCcList(opts.cc),
             replyTo: parseOptionalString(opts.replyTo),
             data,
+            attachments,
           }),
           idempotencyKey,
         });

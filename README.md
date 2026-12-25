@@ -18,8 +18,8 @@ Official community node for integrating [PDFPost](https://pdfpost.app) Open API 
 | **PDF** | `renderBatch` | `POST /api/v1/render/batch` | `render` (supports `waitForCompletion` + `downloadZip`) |
 | **PDF** | `validate` | `POST /api/v1/validate` | `render` or `templates:read` (zero quota) |
 | **PDF** | `uploadTempImage` | `POST /api/v1/render/batch-token` + R2 PUT | `render` (static `image/webp` or `image/svg+xml`, ≤ 5 MiB) |
-| **Email** | `deliver` | `POST /api/v1/deliver` | `email` + Pro+ (supports `waitForCompletion`) |
-| **Email** | `deliverBatch` | `POST /api/v1/deliver/batch` | `email` + Pro+ (supports `waitForCompletion`) |
+| **Email** | `deliver` | `POST /api/v1/deliver` | `email` + Pro+ (separated `data` + per-slot `attachments`, supports `waitForCompletion`) |
+| **Email** | `deliverBatch` | `POST /api/v1/deliver/batch` | `email` + Pro+ (per-recipient `data` + `attachments`, supports `waitForCompletion`) |
 | **Job** | `get` | `GET /api/v1/jobs/{jobId}` | `render` or `email` by job type (optional `downloadArtifact`) |
 | **Template** | `listPdf` | `GET /api/v1/templates` | `templates:read` |
 | **Template** | `getPdf` | `GET /api/v1/templates/{templateId}` | `templates:read` |

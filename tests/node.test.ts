@@ -328,6 +328,7 @@ describe('PdfPost node all 15 operations & listSearch', () => {
   });
 
   it('executes email.deliver (with waitForCompletion) and email.deliverBatch', async () => {
+    lastRequests = [];
     const [delOut] = await node.execute.call(
       createExecuteContext({
         resource: 'email',
@@ -335,9 +336,9 @@ describe('PdfPost node all 15 operations & listSearch', () => {
         emailTemplateId: 'E1',
         to: 'a@example.com',
         data: { customer: 'Alice' },
+        attachments: JSON.stringify([{ pdfTemplateId: 'T1', data: { invoiceNo: 'CI-1' } }]),
         emailOptions: {
           cc: 'b@example.com, c@example.com',
-          attachments: JSON.stringify([{ pdfTemplateId: 'T1', filenameRule: 'CI.pdf' }]),
         },
         waitForCompletion: true,
         pollIntervalSeconds: 0.05,
@@ -346,17 +347,42 @@ describe('PdfPost node all 15 operations & listSearch', () => {
     );
     expect(delOut[0].json.status).toBe('succeeded');
     expect(delOut[0].json.messageId).toBe('re_123');
+    const deliverReq = lastRequests.find((r) => r.method === 'POST' && r.url === '/api/v1/deliver');
+    expect(JSON.parse(deliverReq!.body)).toMatchObject({
+      emailTemplateId: 'E1',
+      to: 'a@example.com',
+      cc: ['b@example.com', 'c@example.com'],
+      data: { customer: 'Alice' },
+      attachments: [{ pdfTemplateId: 'T1', data: { invoiceNo: 'CI-1' } }],
+    });
 
+    lastRequests = [];
     const [batchOut] = await node.execute.call(
       createExecuteContext({
         resource: 'email',
         operation: 'deliverBatch',
         emailTemplateId: 'E1',
-        recipients: [{ to: 'x@example.com' }, { to: 'y@example.com' }],
+        recipients: [
+          {
+            to: 'x@example.com',
+            data: { customer: 'X' },
+            attachments: [{ pdfTemplateId: 'T1', data: {} }],
+          },
+          {
+            to: 'y@example.com',
+            data: { customer: 'Y' },
+            attachments: [{ pdfTemplateId: 'T1', data: { invoiceNo: 'CI-2' } }],
+          },
+        ],
         waitForCompletion: false,
       }),
     );
     expect(batchOut[0].json.jobId).toBe('JDB1');
+    const batchReq = lastRequests.find((r) => r.method === 'POST' && r.url === '/api/v1/deliver/batch');
+    const batchBody = JSON.parse(batchReq!.body);
+    expect(batchBody).not.toHaveProperty('attachments');
+    expect(batchBody.recipients[0].attachments).toEqual([{ pdfTemplateId: 'T1', data: {} }]);
+    expect(batchBody.recipients[1].attachments).toEqual([{ pdfTemplateId: 'T1', data: { invoiceNo: 'CI-2' } }]);
   });
 
   it('executes job.get, template reads/logs, and workspace/overview', async () => {
